@@ -1,0 +1,75 @@
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160/build/three.module.js';
+import { OrbitControls } from 'https://cdn.jsdelivr.net/npm/three@0.160/examples/jsm/controls/OrbitControls.js';
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x87CEEB);
+
+const camera = new THREE.PerspectiveCamera(70, window.innerWidth/window.innerHeight, 0.1, 1000);
+camera.position.set(0, 5, 15);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.shadowMap.enabled = true;
+document.body.appendChild(renderer.domElement);
+
+const light = new THREE.DirectionalLight(0xffffff, 1.5);
+light.position.set(10, 20, 10);
+light.castShadow = true;
+scene.add(light);
+
+const ambient = new THREE.AmbientLight(0xffffff, 0.6);
+scene.add(ambient);
+
+// Island
+const islandGeo = new THREE.CircleGeometry(40, 64);
+const islandMat = new THREE.MeshStandardMaterial({ color: 0x228B22 });
+const island = new THREE.Mesh(islandGeo, islandMat);
+island.rotation.x = -Math.PI / 2;
+island.receiveShadow = true;
+scene.add(island);
+
+// Water
+const waterGeo = new THREE.CircleGeometry(80, 64);
+const waterMat = new THREE.MeshStandardMaterial({ color: 0x1E90FF });
+const water = new THREE.Mesh(waterGeo, waterMat);
+water.rotation.x = -Math.PI / 2;
+water.position.y = -0.1;
+scene.add(water);
+
+// Car
+const carGeo = new THREE.BoxGeometry(2, 1, 4);
+const carMat = new THREE.MeshStandardMaterial({ color: 0xff0000 });
+const car = new THREE.Mesh(carGeo, carMat);
+car.position.y = 0.5;
+car.castShadow = true;
+scene.add(car);
+
+let speed = 0;
+let direction = 0;
+const keys = {};
+
+document.addEventListener('keydown', e => keys[e.key] = true);
+document.addEventListener('keyup', e => keys[e.key] = false);
+
+function animate() {
+requestAnimationFrame(animate);
+
+if(keys['w']) speed += 0.02;
+if(keys['s']) speed -= 0.02;
+if(keys['a']) direction += 0.03;
+if(keys['d']) direction -= 0.03;
+
+speed *= 0.98;
+
+car.rotation.y = direction;
+car.position.x += Math.sin(direction) * speed;
+car.position.z += Math.cos(direction) * speed;
+
+camera.position.x = car.position.x - Math.sin(direction) * 10;
+camera.position.z = car.position.z - Math.cos(direction) * 10;
+camera.lookAt(car.position);
+
+renderer.render(scene, camera);
+}
+
+animate();
